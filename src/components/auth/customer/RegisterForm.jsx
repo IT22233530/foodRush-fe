@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import logo2 from "../../../assets/logo2.png";
+import logo2 from "@/assets/logo2.png";
 import GoogleLogo from "../../../assets/GoogleLogo.webp";
 import FacebookLogo from "../../../assets/FacebookLogo.webp";
 import AppleLogo from "../../../assets/AppleLogo.svg";

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import authApi from "../../api/authApi.js";
 import { showSuccess, showError } from "../../utils/alertService.js";
+import { sanitizeInput } from "../../utils/sanitize.js";
+
 const UserPage = () => {
   const { id } = useParams(); // Get user id from URL
   const [user, setUser] = useState(null);
@@ -18,14 +20,19 @@ const UserPage = () => {
     const fetchUser = async () => {
       try {
         setLoading(true);
-        const token = localStorage.getItem("token"); // Get token from localStorage
+        const token = localStorage.getItem("token");
         const response = await authApi.get(`/auth/getuser/${id}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { Authorization: `Bearer ${token}` },
         });
-        setUser(response.data);
-        setEditedUser(response.data);
+
+        // sanitize all fields
+        const cleanData = {};
+        for (let key in response.data) {
+          cleanData[key] = sanitizeInput(response.data[key]);
+        }
+
+        setUser(cleanData);
+        setEditedUser(cleanData);
         setError(null);
       } catch (error) {
         console.error("Failed to fetch user:", error);
@@ -38,6 +45,7 @@ const UserPage = () => {
     fetchUser();
   }, [id]);
 
+
   const handleEditToggle = () => {
     if (isEditing) {
       // Cancel editing, reset to original values
@@ -48,7 +56,7 @@ const UserPage = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setEditedUser({ ...editedUser, [name]: value });
+    setEditedUser({ ...editedUser, [name]: sanitizeInput(value) });
   };
 
   const handleSaveChanges = async () => {
